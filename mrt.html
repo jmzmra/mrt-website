@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRT</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark-blue: #032754;
+            --yellow: #faca2f;
+            --yellow-hover: #e6b800;
+            --dark-gray: #1e1e1c;
+            --light-gray: #f0f0f0;
+            --bg-gray: #dadad6;
+            --white: #ffffff;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            z-index: 2000;
+            background: transparent;
+            backdrop-filter: blur(0px);
+            transition: var(--transition);
+        }
+
+        nav.scrolled {
+            background: var(--dark-blue);
+            padding: 6px 5%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            height: 90px;
+            width: auto;
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1) drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
+        }
+
+        /* Desktop Nav Links */
+        .nav-links {
+            display: flex;
+            gap: 65px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a,
+        .btn-lost-found {
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover:not(.btn-lost-found) {
+            color: var(--yellow);
+        }
+
+        .nav-right-group {
+            display: flex;
+            align-items: center;
+            gap: 45px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 130%;
+            left: -20px;
+            width: 260px;
+            background: var(--white);
+            border-radius: 16px;
+            padding: 12px;
+            clip-path: inset(0 0 100% 0);
+            opacity: 0;
+            visibility: hidden;
+            transition: clip-path 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.3s ease;
+            z-index: 3000;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .dropdown-menu.show {
+            clip-path: inset(0 0 0 0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .dropdown-menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            color: var(--dark-gray) !important;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.15rem;
+            border-radius: 10px;
+        }
+
+        .dropdown-menu-item:hover {
+            background-color: var(--light-gray) !important;
+        }
+
+        .dropdown-trigger i {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dropdown-trigger.active i {
+            transform: rotate(180deg);
+        }
+
+        .btn-lost-found {
+            background-color: var(--yellow);
+            color: var(--dark-blue) !important;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 700 !important;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(255, 204, 51, 0.3);
+        }
+
+        .btn-lost-found:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(250, 202, 47, 0.4);
+        }
+
+        /* Hamburger Menu Icon */
+        .mobile-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            z-index: 2001;
+            padding: 5px;
+        }
+
+        .mobile-toggle span {
+            width: 22px;
+            height: 2px;
+            background-color: var(--white);
+            border-radius: 10px;
+            transition: var(--transition);
+        }
+
+        .mobile-toggle.active span:nth-child(1) {
+            transform: translateY(6px) rotate(45deg);
+        }
+
+        .mobile-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-toggle.active span:nth-child(3) {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            background:
+                linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.7)),
+                url('mrt_3_edsa.jpg') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 8%;
+            text-align: right;
+            color: var(--white);
+        }
+
+        .hero-content {
+            max-width: 700px;
+        }
+
+        .hero-content h1 {
+            color: var(--light-gray);
+            font-family: 'Roboto', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 25px;
+        }
+
+        .hero-content p {
+            color: var(--light-gray);
+            font-size: clamp(1rem, 1.5vw, 1.25rem);
+            max-width: 550px;
+            margin-left: auto;
+        }
+
+        /* --- Sections --- */
+        section {
+            padding: clamp(60px, 10vh, 100px) 8%;
+        }
+
+        /* What We Do Section */
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 {
+            font-family: 'Roboto', sans-serif;
+            font-size: clamp(2rem, 3vw, 2.75rem);
+            color: var(--dark-blue);
+            font-weight: 800;
+        }
+
+        .section-title p {
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(1rem, 1.2vw, 1.25rem);
+            color: var(--dark-blue);
+            line-height: 1.2;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .card {
+            background-color: var(--dark-blue);
+            color: var(--white);
+            padding: 45px 35px;
+            border-radius: 24px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 15px 35px rgba(3, 39, 84, 0.30);
+        }
+
+        .card h3 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            font-size: clamp(0.9rem, 1vw, 1.1rem);
+            line-height: 1.6;
+        }
+
+        /* About Section */
+        .content-split {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            align-items: center;
+            gap: clamp(40px, 6vw, 100px);
+            margin-bottom: 0;
+        }
+
+        .about-section .content-split:first-child {
+            margin-bottom: 100px;
+        }
+
+        .about-section .content-split:last-child {
+            margin-bottom: 0;
+        }
+
+        .content-split:nth-of-type(2) {
+            grid-template-columns: 1.4fr 1fr;
+        }
+
+        .content-image img {
+            width: 100%;
+            height: clamp(300px, 40vh, 500px);
+            object-fit: cover;
+            display: block;
+            border-radius: 16px;
+            transition: var(--transition);
+        }
+
+        .content-image img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 35px rgba(3, 39, 84, 0.30);
+
+        }
+
+        .about-section h2 {
+            font-family: 'Roboto', sans-serif;
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            font-weight: 700;
+            color: var(--dark-blue);
+            margin-bottom: 20px;
+        }
+
+        .about-section p {
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(1rem, 1.1vw, 1.1rem);
+            color: var(--dark-blue);
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .btn-learn-more {
+            display: inline-block;
+            background-color: var(--yellow);
+            color: var(--dark-blue);
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 9px 36px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 10px;
+        }
+
+        .btn-learn-more:hover {
+            background-color: var(--yellow-hover);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(184, 134, 11, 0.45),
+                0 6px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* News Section */
+        .news-item {
+            display: grid;
+            grid-template-columns: 1fr 1.8fr;
+            gap: clamp(20px, 4vw, 40px);
+            background-color: var(--bg-gray);
+            padding: 25px;
+            border-radius: 24px;
+            margin-bottom: 25px;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .news-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(3, 39, 84, 0.30);
+        }
+
+        .news-image {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            height: auto;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .news-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .news-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .news-info h3 {
+            font-family: 'Roboto', sans-serif;
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            font-weight: 700;
+            color: var(--dark-blue);
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .news-info .news-date {
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(0.85rem, 1.2vw, 1.2rem);
+            color: var(--dark-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+
+        .news-info .btn-learn-more {
+            align-self: flex-start;
+        }
+
+        /* Banner Section */
+        .full-width-section {
+            padding: 0 !important;
+            margin: 0;
+            width: 100%;
+        }
+
+        .banner {
+            position: relative;
+            width: 100%;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+            background: url('banner_bg.png') center/cover no-repeat;
+            background-color: var(--dark-blue);
+            /* Fallback color */
+        }
+
+        .banner h2,
+        .banner p,
+        .banner .btn-outline {
+            position: relative;
+            z-index: 2;
+            color: var(--white);
+        }
+
+        .banner h2 {
+            font-family: 'Roboto', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-weight: 800;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            max-width: 850px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .banner p {
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(1rem, 1.5vw, 1.25rem);
+            max-width: 850px;
+            margin-bottom: 50px;
+            opacity: 0.95;
+            line-height: 1.6;
+            max-width: 710px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-outline {
+            display: inline-block;
+            padding: 10px 48px;
+            border: 2px solid var(--light-gray);
+            color: var(--light-gray);
+            text-decoration: none;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .btn-outline:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Footer */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 8%;
+            border-top: 1px solid #eee;
+            background: var(--white);
+        }
+
+        .footer-left {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 15px;
+        }
+
+        .footer-socials a {
+            color: var(--dark-blue);
+            font-size: 1.4rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none !important;
+        }
+
+        .footer-socials a:hover {
+            color: var(--yellow);
+            transform: translateY(-3px);
+        }
+
+        .footer-copy {
+            font-family: 'Roboto', sans-serif;
+            font-size: clamp(0.9rem, 2.5vw, 1.25rem);
+            font-weight: 700;
+            color: var(--dark-blue);
+            flex-shrink: 1;
+        }
+
+        .footer-logos {
+            display: flex;
+            gap: clamp(5px, 1.5vw, 15px);
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .footer-logos img {
+            height: clamp(30px, 5vw, 70px);
+            width: auto;
+            object-fit: contain;
+            transition: var(--transition);
+        }
+
+        .footer-logos img:hover {
+            transform: scale(1.1);
+        }
+
+        /* Responsive Breakpoint */
+        @media (max-width: 992px) {
+            .mobile-toggle {
+                display: flex;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 50%;
+                max-width: 220px;
+                height: 100vh;
+                background: var(--dark-blue);
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 100px 0 40px 0;
+                gap: 0;
+                transition: right 0.5s cubic-bezier(0.77, 0.2, 0.05, 1.0);
+                z-index: 2001;
+                box-shadow: -10px 0 30px rgba(0, 0, 0, 0.2);
+                border-left: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .nav-links a,
+            .dropdown-trigger {
+                padding: 14px 15px;
+                width: 100%;
+                display: flex;
+                align-items: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                box-sizing: border-box;
+                text-decoration: none;
+                font-size: 1rem;
+                letter-spacing: 0.5px;
+            }
+
+            .dropdown {
+                width: 100%;
+            }
+
+            .dropdown-trigger {
+                justify-content: space-between;
+            }
+
+            .dropdown-menu {
+                position: static;
+                transform: none;
+                width: 100%;
+                background: rgba(255, 255, 255, 0.08);
+                border-radius: 0;
+                margin-top: 0;
+                padding: 0;
+                max-height: 0;
+                opacity: 0;
+                visibility: hidden;
+                overflow: hidden;
+                transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                box-shadow: none !important;
+                border: none !important;
+                clip-path: none;
+            }
+
+            .dropdown-menu.show {
+                max-height: 400px;
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .dropdown-menu-item {
+                color: rgba(255, 255, 255, 0.9) !important;
+                font-size: 0.9rem !important;
+                font-weight: 500 !important;
+                padding: 12px 25px !important;
+                border-radius: 0 !important;
+                display: block;
+                text-decoration: none;
+                transition: var(--transition);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+
+            .dropdown-menu-item:last-child {
+                border-bottom: none;
+            }
+
+            .dropdown-menu-item:hover {
+                background: rgba(255, 255, 255, 0.1) !important;
+                color: var(--yellow) !important;
+            }
+
+            .btn-lost-found {
+                padding: 9px 17px !important;
+                font-size: 1rem !important;
+                box-shadow: 0 2px 10px rgba(250, 202, 47, 0.2);
+            }
+
+            .hero {
+                display: flex;
+                align-items: flex-end;
+                justify-content: flex-end;
+            }
+
+            .hero-content {
+                max-width: 700px;
+                margin-left: auto;
+                margin-right: 0;
+                padding-bottom: 60px;
+                text-align: right;
+            }
+
+            .hero-content h1 {
+                margin-bottom: 20px;
+            }
+
+            .hero-content p {
+                margin-left: auto;
+                margin-right: 0;
+                max-width: 550px;
+            }
+
+            .content-split {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                text-align: left;
+            }
+
+            .about-section .content-split {
+                display: flex;
+                flex-direction: column-reverse;
+            }
+
+            .about-section .content-split:nth-of-type(even) {
+                flex-direction: column;
+            }
+
+            .content-image img {
+                height: 250px;
+                width: 100%;
+                border-radius: 12px;
+            }
+
+            .about-section h2 {
+                font-size: 1.8rem;
+            }
+
+            .about-section p {
+                font-size: 1.05rem !important;
+            }
+
+            .about-section .content-split:first-child {
+                margin-bottom: 60px;
+            }
+
+            .news-item {
+                grid-template-columns: 1fr;
+                text-align: left;
+            }
+
+            .news-image {
+                width: 100%;
+            }
+
+            .news-info .news-date {
+                font-size: 1rem;
+                margin-bottom: 0;
+                line-height: 1.3;
+            }
+
+            .banner {
+                padding: 40px 8%;
+            }
+
+            .banner p {
+                margin-bottom: 40px;
+            }
+
+            .btn-outline {
+                font-size: 0.95rem;
+                padding: 7px 38px;
+            }
+        }
+
+        /* Lost and Found Page */
+        .hero-lf {
+            height: 68vh;
+            background:
+                linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.7)),
+                url('mrt_3_edsa.jpg') center/cover no-repeat;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding: 0 8%;
+            color: var(--white);
+            text-align: right;
+        }
+
+        .hero-lf-content {
+            max-width: 700px;
+        }
+
+        .hero-lf-content h1 {
+            color: var(--light-gray);
+            font-family: 'Roboto', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero-lf-content p {
+            color: var(--light-gray);
+            font-size: clamp(1rem, 1.5vw, 1.25rem);
+            margin-bottom: 55px;
+        }
+
+        .toggle-header-section {
+            background-color: #e5e7eb;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .lost-found-container {
+            background-color: var(--light-gray);
+            padding: 40px 5%;
+            position: relative;
+            z-index: 5;
+        }
+
+        .toggle-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+
+        .toggle-pill {
+            background: var(--bg-gray);
+            padding: 6px;
+            border-radius: 100px;
+            display: flex;
+            position: relative;
+            gap: 0;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+            width: fit-content;
+        }
+
+        .pill-glider {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            height: calc(100% - 12px);
+            width: 0;
+            background: var(--white);
+            border-radius: 100px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+        }
+
+        .toggle-btn {
+            padding: 12px 35px;
+            border-radius: 100px;
+            border: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+            color: #929897;
+            background: transparent;
+            transition: color 0.3s ease;
+        }
+
+        .toggle-btn.active {
+            color: var(--dark-blue);
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .form-section {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-header {
+            border-bottom: 1px solid var(--bg-gray);
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+        }
+
+        .section-header h2 {
+            color: var(--dark-blue);
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+        }
+
+        .section-header p {
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(1rem, 1.1vw, 1.1rem);
+            color: var(--dark-blue);
+            line-height: 1.7;
+        }
+
+        .success-overlay {
+            display: none;
+            margin-bottom: 20px;
+            padding: clamp(0.75rem, 3vw, 1.5rem);
+            border-radius: 12px;
+            color: #155724;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            animation: fadeIn 0.5s ease;
+            font-size: clamp(0.85rem, 1vw, 1rem);
+            line-height: 1.5;
+        }
+
+        .success-overlay i {
+            font-size: 1.2em;
+            vertical-align: middle;
+            margin-right: 2px;
+            margin-bottom: 2px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 700;
+            font-size: clamp(0.85rem, 1vw, 1rem);
+            color: var(--dark-blue);
+        }
+
+        .select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .select-wrapper i {
+            position: absolute;
+            right: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--dark-blue);
+            font-size: 1.5rem;
+            pointer-events: none;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: clamp(10px, 1.5vw, 14px) clamp(12px, 2vw, 18px);
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: clamp(0.9rem, 1vw, 1.05rem);
+            transition: var(--transition);
+            width: 100%;
+            outline: none;
+            background-color: var(--white);
+            color: var(--dark-blue);
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            padding-right: 45px;
+            cursor: pointer;
+            background-color: var(--white);
+        }
+
+        select:invalid {
+            color: #929897;
+        }
+
+        select option {
+            color: var(--dark-blue);
+        }
+
+        textarea::placeholder,
+        input::placeholder {
+            color: #929897;
+            opacity: 1;
+        }
+
+        textarea:-ms-input-placeholder {
+            color: #929897;
+        }
+
+        textarea::-webkit-input-placeholder {
+            color: #929897;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--dark-blue);
+            box-shadow: 0 0 0 3px rgba(3, 39, 84, 0.1);
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: #929897;
+        }
+
+        .upload-area:hover {
+            border-color: var(--dark-blue);
+            background-color: #f8fafc;
+        }
+
+        .upload-area i {
+            font-size: 2rem;
+            display: block;
+        }
+
+        .upload-area p {
+            font-size: clamp(0.9rem, 1vw, 1.05rem);
+        }
+
+        #fileListContainer {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-item-line {
+            display: flex;
+            align-items: center;
+            background-color: var(--dark-blue);
+            color: var(--white);
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-top: 5px;
+            gap: 15px;
+            transition: opacity 0.4s ease, transform 0.4s ease, margin 0.4s ease;
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .file-item-line.removing {
+            opacity: 0;
+            transform: translateX(30px);
+            margin-top: -60px;
+            pointer-events: none;
+        }
+
+        .file-thumb {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .file-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .file-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--white);
+        }
+
+        .file-size {
+            font-size: 0.8rem;
+            color: var(--bg-gray);
+            font-weight: 400;
+        }
+
+        .file-remove-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            font-size: 1.2rem;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .file-remove-btn:hover {
+            background-color: var(--yellow);
+            color: var(--dark-blue);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-helper-text {
+            display: block;
+            margin-left: 8px;
+            color: #929897;
+            font-size: clamp(0.75rem, 1.2vw, 0.85rem);
+            line-height: 1.4;
+        }
+
+        .form-helper-text i {
+            margin-right: 4px;
+            font-size: 1.1em;
+            vertical-align: middle;
+        }
+
+        .submit-container {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-submit {
+            display: inline-block;
+            background-color: var(--yellow);
+            color: var(--dark-blue);
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            padding: clamp(8px, 1.5vh, 10px) clamp(20px, 4vw, 40px);
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--yellow-hover);
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(184, 134, 11, 0.45),
+                0 6px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Tracking Result Card */
+        .track-input-group .btn-submit {
+            height: 48px;
+            padding: 0 clamp(10px, 3vw, 25px);
+            white-space: nowrap;
+            flex-shrink: 1;
+            font-size: clamp(0.8rem, 2vw, 1rem);
+        }
+
+        .track-result-card {
+            padding: clamp(0.5rem, 2vw, 1rem);
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .track-result-header {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            border-bottom: 1px solid var(--bg-gray);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+
+        .track-result-title h3 {
+            color: var(--dark-blue);
+            font-size: clamp(1rem, 2vw, 1.15rem);
+            margin-bottom: 2px;
+        }
+
+        .track-result-title p {
+            font-size: clamp(0.75rem, 1.5vw, 0.85rem);
+            color: #64748b;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: clamp(0.65rem, 1.5vw, 0.85rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: fit-content;
+            box-shadow: 0 4px 10px rgba(3, 39, 84, 0.1);
+        }
+
+        .track-result-body {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .status-icon-wrapper {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .status-icon-wrapper i {
+            font-size: 1.4rem;
+        }
+
+        .status-text {
+            font-size: clamp(0.85rem, 1.8vw, 0.95rem);
+            color: #1e293b;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .error-card {
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+        }
+
+        .error-card p {
+            color: #991b1b;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Popup Error Container */
+        #errorPopup {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background-color: #721c24;
+            /* Dark Red */
+            color: #fff;
+            padding: 16px 24px;
+            border-radius: 12px;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 90%;
+            max-width: 400px;
+            pointer-events: none;
+        }
+
+        #errorPopup.show {
+            transform: translateX(-50%) translateY(0);
+            pointer-events: auto;
+        }
+
+        #errorPopup i {
+            font-size: 1.5rem;
+            color: #f8d7da;
+        }
+
+        /* Red border for the specific field that failed */
+        .field-error {
+            border-color: #dc3545 !important;
+            background-color: #fff8f8 !important;
+        }
+
+        /* --- Responsive Adjustments for Lost and Found --- */
+        @media (max-width: 768px) {
+            .form-section {
+                padding: 25px 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .toggle-pill {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .toggle-btn {
+                flex: 1;
+                padding: 10px 15px;
+                font-size: 0.9rem;
+                white-space: nowrap;
+            }
+
+            .hero-lf-content p {
+                margin-bottom: 30px;
+            }
+
+            .track-result-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: flex-start;
+            }
+
+            .track-result-card {
+                padding: 1rem;
+            }
+
+            .track-result-body {
+                justify-content: center;
+            }
+
+            .track-input-group .btn-submit {
+                height: 38px;
+            }
+
+            .btn-submit {
+                padding: 8px 24px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="logo-placeholder">
+            <img src="dotr_mrt3_logo_white.png" alt="Logo" class="logo">
+        </div>
+
+        <div class="nav-right-group">
+            <!-- Desktop Links & Mobile Container -->
+            <div class="nav-links" id="navLinks">
+
+                <a href="javascript:void(0)" onclick="showPage('landingPage'); toggleMenu();">Home</a>
+
+                <div class="dropdown">
+                    <a href="javascript:void(0)" class="dropdown-trigger">
+                        Services
+                        <i class='bx bx-chevron-down'></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a class="dropdown-menu-item" href="https://dotrmrt3.gov.ph/news">News</a>
+                        <a class="dropdown-menu-item" href="https://dotrmrt3.gov.ph/transparency-seal">Transparency</a>
+                        <a class="dropdown-menu-item" href="https://dotrmrt3.gov.ph/bids-and-awards">Bids & Awards</a>
+                        <a class="dropdown-menu-item" href="https://dotrmrt3.gov.ph/citizens-charter">Citizen's
+                            Charter</a>
+                        <a class="dropdown-menu-item" href="https://dotrmrt3.gov.ph/gender-and-development">GAD</a>
+                    </div>
+                </div>
+
+                <div class="dropdown">
+                    <a href="javascript:void(0)" class="dropdown-trigger">
+                        About
+                        <i class='bx bx-chevron-down'></i>
+                    </a>
+                    <div class="dropdown-menu">
+                        <a class="dropdown-menu-item" href="https://dotrmrt3.gov.ph/about-us">About Us</a>
+                        <a class="dropdown-menu-item" href="https://dotrmrt3.gov.ph/careers">Careers</a>
+                    </div>
+                </div>
+
+                <a href="https://dotrmrt3.gov.ph/contact-us">Contact Us</a>
+            </div>
+
+            <div class="nav-actions">
+                <a href="javascript:void(0)" class="btn-lost-found" onclick="showPage('lostFoundPage')">Lost & Found</a>
+
+                <div class="mobile-toggle" id="mobileToggle" onclick="toggleMenu()"> <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="landing-page" id="landingPage">
+        <!-- Hero Section -->
+        <header class="hero">
+            <div class="hero-content">
+                <h1>Your Daily DOTr MRT-3 Guide</h1>
+                <p>An integrated platform designed to deliver service updates, commuter assistance, and essential
+                    station
+                    information.</p>
+            </div>
+        </header>
+
+        <!-- What We Do Section -->
+        <section style="background-color: #dadad6;">
+            <div class="section-title">
+                <h2>What We Do?</h2>
+                <p>We deliver public rail transportation services that prioritize safety, efficiency, and commuter
+                    satisfaction.</p>
+            </div>
+            <div class="cards-container">
+                <div class="card">
+                    <img src="faster_transportation.png" alt="Faster Transportation" class="card-icon">
+                    <h3>Faster Transportation</h3>
+                    <p>Trains operate at speeds of up to 60 km/h during peak hours for faster travel and reduced wait
+                        times.
+                    </p>
+                </div>
+                <div class="card">
+                    <img src="comfortable_travel.png" alt="Comfortable Travel" class="card-icon">
+                    <h3>Comfortable Travel</h3>
+                    <p>Safety meets comfort in MRT-3's newly-overhauled train cars with improved air conditioning and
+                        seating.</p>
+                </div>
+                <div class="card">
+                    <img src="reliable_services.png" alt="Reliable Services" class="card-icon">
+                    <h3>Reliable Services</h3>
+                    <p>MRT-3 personnel are ready to assist passengers with their daily commuting needs at every station.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about-section">
+            <div class="content-split">
+                <div class="content-text">
+                    <h2>Mission and Vision</h2>
+                    <p>We are committed to providing a safe, efficient, and reliable light rail transit system along
+                        EDSA
+                        that meets high standards of service quality and customer satisfaction. Through accessible and
+                        dependable transport, we aim to support community development, promote economic growth, and
+                        contribute to national stability and prosperity.</p>
+                    <a href="https://dotrmrt3.gov.ph/about-us" class="btn-learn-more">Learn More</a>
+                </div>
+                <div class="content-image">
+                    <img src="mission_vision.jpg" alt="MRT Train" class="mission-img">
+                </div>
+            </div>
+
+            <div class="content-split">
+                <div class="content-image">
+                    <img src="citizens_charter.jpg" alt="Commuters" class="mission-img">
+                </div>
+                <div class="content-text">
+                    <h2>Citizen's Charter</h2>
+                    <p>A Citizen's Charter refers to an official document, a service standard, or a pledge, that
+                        communicates in simple terms, information on the services provided by the government to the
+                        citizens. It also describes the step-by-step procedure for availing particular service.</p>
+                    <a href="https://dotrmrt3.gov.ph/citizens-charter" class="btn-learn-more">Learn More</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- News and Articles -->
+        <section id="news" style="background-color: #f0f0f0;">
+            <div class="section-title" style="text-align: left; margin-bottom: 20px;">
+                <h2>News and Articles</h2>
+            </div>
+
+            <div class="news-item">
+                <div class="news-image">
+                    <img src="news-1.jpg" alt="MRT-7 Progress">
+                </div>
+                <div class="news-info">
+                    <h3>DOTr: 12 MRT-7 stations fully operational by Q2 2027</h3>
+                    <span class="news-date">24 JAN 2026</span>
+                    <a href="https://www.gmanetwork.com/news/topstories/metro/973995/dotr-12-mrt-7-stations-fully-operational-by-q2-2027/story/"
+                        class="btn-learn-more">Read More</a>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-image">
+                    <img src="news-2.png" alt="Congestion Response">
+                </div>
+                <div class="news-info">
+                    <h3>MRT-3 apologizes for congestion following viral video</h3>
+                    <span class="news-date">07 JAN 2026</span>
+                    <a href="https://www.abs-cbn.com/news/nation/2026/1/7/mrt-3-apologizes-for-congestion-following-viral-video-1203"
+                        class="btn-learn-more">Read More</a>
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-image">
+                    <img src="news-3.jpg" alt="Free Rides">
+                </div>
+                <div class="news-info">
+                    <h3>DOTr offers '12 Days of Christmas' free rides on MRT-3, LRT lines</h3>
+                    <span class="news-date">11 DEC 2025</span>
+                    <a href="#" class="btn-learn-more">Read More</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Banner Section -->
+        <section class="full-width-section">
+            <div class="banner">
+                <h2>Better Transportation for a Greater Tomorrow</h2>
+                <p>For years now, rapid growth of commuters and vehicles population have plagued Metro Manila, the
+                    center of
+                    Philippine socio-economic and political activity.</p>
+                <a href="https://dotrmrt3.gov.ph/about-us" class="btn-outline">Learn More</a>
+            </div>
+        </section>
+    </div>
+
+    <!-- Lost and Found Page -->
+    <div id="lostFoundPage" style="display: none;">
+        <header class="hero-lf">
+            <div class="hero-lf-content">
+                <h1>Lost and Found</h1>
+                <p>If you have misplaced an item during your commute, please submit a detailed report below to help our
+                    station personnel identify and secure your property.</p>
+            </div>
+        </header>
+
+        <section class="toggle-header-section">
+            <div class="toggle-wrapper">
+                <div class="toggle-pill">
+                    <div class="pill-glider" id="pillGlider"></div>
+                    <button class="toggle-btn active" id="btnReport" onclick="toggleLFView('report')">Report Lost
+                        Item</button>
+                    <button class="toggle-btn" id="btnTrack" onclick="toggleLFView('track')">Track Report</button>
+                </div>
+            </div>
+        </section>
+
+        <div class="lost-found-container">
+            <!-- Report Form Section -->
+            <div id="reportSection" class="form-section">
+                <div class="section-header">
+                    <h2>Report Lost Item</h2>
+                    <p>Fill out the details below to help us locate your belongings.</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Item Category</label>
+                        <div class="select-wrapper">
+                            <select id="reportCategory" required>
+                                <option value="" disabled selected hidden>Select Category</option>
+                                <option>Electronics</option>
+                                <option>Wallets/Bags</option>
+                                <option>Documents/ID</option>
+                                <option>Other</option>
+                            </select>
+                            <i class='bx bx-chevron-down'></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Date Lost</label>
+                        <input type="date" id="reportDate" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Item Description</label>
+                        <textarea id="reportDesc"
+                            placeholder="Brand, color, distinguishing marks (e.g., 'Blue Nike backpack with a red keychain')"
+                            rows="3" required></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Upload Photo of Item (Optional)</label>
+
+                        <input type="file" id="photoUploadInput" accept="image/*" multiple style="display: none;"
+                            onchange="handleFileSelect(this)">
+
+                        <div class="upload-area" onclick="document.getElementById('photoUploadInput').click();">
+                            <i class='bx bx-cloud-upload'></i>
+                            <p>Click to upload image</p>
+                        </div>
+
+                        <!-- Uploaded File Line (Hidden by default) -->
+                        <div id="fileListContainer"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Line</label>
+                        <div class="select-wrapper">
+                            <select id="reportLine" required>
+                                <option value="" disabled selected hidden>Select Line</option>
+                                <option>MRT-3</option>
+                            </select>
+                            <i class='bx bx-chevron-down'></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Station (Approximate)</label>
+                        <div class="select-wrapper">
+                            <select id="reportStation" required>
+                                <option value="" disabled selected hidden>Select Station</option>
+                                <option>North Avenue</option>
+                                <option>Quezon Avenue</option>
+                                <option>Kamuning</option>
+                                <option>Cubao</option>
+                            </select>
+                            <i class='bx bx-chevron-down'></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" id="reportName" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="text" id="reportContact" placeholder="0927 142 0357" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Email Address</label>
+                        <input type="email" id="reportEmail" placeholder="name@example.com" required>
+                        <small class="form-helper-text">
+                            <i class='bx bx-envelope'></i>We will send your Reference Number
+                            and a copy of this report here.
+                        </small>
+                    </div>
+                </div>
+
+                <div id="reportSuccess" class="success-overlay">
+                    <i class='bx bxs-check-circle'></i>
+                    <strong>Report Submitted!</strong> Your Reference Number is <span id="newRefNum"
+                        style="font-weight:bold; text-decoration: underline;"></span>. Save this to track your item.
+                </div>
+
+                <div class="submit-container">
+                    <button class="btn-submit" onclick="submitReport()">Submit Report</button>
+                </div>
+            </div>
+
+            <!-- Track Section -->
+            <div id="trackSection" class="form-section" style="display: none;">
+                <div class="section-header">
+                    <h2>Track My Report</h2>
+                    <p>Check the status of your lost item inquiry.</p>
+                </div>
+                <div class="track-input-group" style="display: flex; gap: 15px; align-items: flex-end;">
+                    <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                        <label>Reference Number</label>
+                        <input type="text" id="trackInput" placeholder="e.g., LNF-MRT3-12345">
+                    </div>
+                    <button class="btn-submit" onclick="trackReport()">Check
+                        Status</button>
+                </div>
+
+                <div id="trackResult" style="margin-top: 30px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMenu()"></div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-left">
+            <div class="footer-copy">
+                &copy; 2026 Official DOTr-MRT3 Website
+            </div>
+            <div class="footer-socials">
+                <a href="https://www.facebook.com/dotrmrt3" target="_blank" title="Facebook">
+                    <i class='bx bxl-facebook-circle'></i>
+                </a>
+                <a href="https://twitter.com/dotrmrt3" target="_blank" title="Twitter">
+                    <i class='bx bxl-twitter'></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-logos" style="display: flex; gap: 15px; align-items: center;">
+            <img src="bagong_pilipinas.png" alt="Bagong Pilipinas">
+            <img src="dotr_seal.png" alt="Department of Transportation">
+            <img src="transparency_seal.png" alt="Transparency Seal">
+        </div>
+    </footer>
+
+    <div id="errorPopup">
+        <i class='bx bx-error-circle'></i>
+        <span id="errorMessage">Please check your inputs.</span>
+    </div>
+
+    <script>
+        /* --- DATABASE & STATE --- */
+        const mockDatabase = {
+            "LNF-MRT3-12345": { item: "Blue Wallet", station: "Ayala", status: "Recovered", date: "2026-01-15" },
+            "LNF-MRT3-67890": { item: "iPhone 13", station: "North Avenue", status: "Searching", date: "2026-01-20" }
+        };
+
+        // Tracking array for file uploads
+        let uploadedFiles = [];
+
+        /* --- PAGE NAVIGATION --- */
+        function showPage(pageId) {
+            const landingPage = document.getElementById('landingPage');
+            const lostFoundPage = document.getElementById('lostFoundPage');
+            const navBar = document.getElementById('navbar');
+
+            if (pageId === 'lostFoundPage') {
+                landingPage.style.display = 'none';
+                lostFoundPage.style.display = 'block';
+                navBar.classList.add('internal-page');
+                window.scrollTo(0, 0);
+                // Initialize glider position after display is block
+                setTimeout(updateGlider, 10);
+            } else {
+                landingPage.style.display = 'block';
+                lostFoundPage.style.display = 'none';
+                navBar.classList.remove('internal-page');
+            }
+        }
+
+        /* --- LOST AND FOUND INTERNAL LOGIC --- */
+        function toggleLFView(view) {
+            const reportSec = document.getElementById('reportSection');
+            const trackSec = document.getElementById('trackSection');
+            const btnReport = document.getElementById('btnReport');
+            const btnTrack = document.getElementById('btnTrack');
+
+            if (view === 'report') {
+                reportSec.style.display = 'block';
+                trackSec.style.display = 'none';
+                btnReport.classList.add('active');
+                btnTrack.classList.remove('active');
+            } else {
+                reportSec.style.display = 'none';
+                trackSec.style.display = 'block';
+                btnReport.classList.remove('active');
+                btnTrack.classList.add('active');
+            }
+            updateGlider();
+        }
+
+        function updateGlider() {
+            const activeBtn = document.querySelector('.toggle-btn.active');
+            const glider = document.getElementById('pillGlider');
+            if (activeBtn && glider) {
+                glider.style.width = `${activeBtn.offsetWidth}px`;
+                glider.style.left = `${activeBtn.offsetLeft}px`;
+            }
+        }
+
+        /* --- MULTIPLE PHOTO UPLOAD LOGIC --- */
+        function handleFileSelect(input) {
+            const container = document.getElementById('fileListContainer');
+            const files = Array.from(input.files);
+
+            files.forEach((file) => {
+                const fileId = Date.now() + Math.random();
+                uploadedFiles.push({ id: fileId, file: file });
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const fileRow = document.createElement('div');
+                    fileRow.className = 'file-item-line';
+                    fileRow.id = `file-${fileId}`;
+
+                    let sizeStr = file.size < 1024 * 1024
+                        ? (file.size / 1024).toFixed(2) + " KB"
+                        : (file.size / (1024 * 1024)).toFixed(2) + " MB";
+
+                    fileRow.innerHTML = `
+                <img class="file-thumb" src="${e.target.result}" alt="Thumbnail">
+                <div class="file-details">
+                    <span class="file-name">${file.name}</span>
+                    <span class="file-size">${sizeStr}</span>
+                </div>
+                <button type="button" class="file-remove-btn" onclick="removeSpecificFile('${fileId}')">
+                    <i class='bx bx-x'></i>
+                </button>
+            `;
+                    container.appendChild(fileRow);
+                };
+                reader.readAsDataURL(file);
+            });
+            input.value = ""; // Clear input to allow re-upload of same file
+        }
+
+        function removeSpecificFile(fileId) {
+            uploadedFiles = uploadedFiles.filter(item => item.id != fileId);
+            const element = document.getElementById(`file-${fileId}`);
+            if (element) {
+                element.classList.add('removing');
+                setTimeout(() => element.remove(), 400);
+            }
+        }
+
+        /* --- POPUP ERROR HANDLER --- */
+        function showError(msg, elementId) {
+            const popup = document.getElementById('errorPopup');
+            const msgSpan = document.getElementById('errorMessage');
+            const inputField = document.getElementById(elementId);
+
+            msgSpan.innerText = msg;
+            popup.classList.add('show');
+
+            if (inputField) {
+                inputField.classList.add('field-error');
+                inputField.focus();
+            }
+
+            setTimeout(() => {
+                popup.classList.remove('show');
+                if (inputField) inputField.classList.remove('field-error');
+            }, 4000);
+        }
+
+        /* --- FORM SUBMISSION VALIDATION --- */
+        function submitReport() {
+            const fields = {
+                category: document.getElementById('reportCategory'),
+                date: document.getElementById('reportDate'),
+                desc: document.getElementById('reportDesc'),
+                station: document.getElementById('reportStation'),
+                name: document.getElementById('reportName'),
+                contact: document.getElementById('reportContact'),
+                email: document.getElementById('reportEmail')
+            };
+
+            // 1. Basic Checks
+            if (!fields.category.value) return showError("Please select an item category.", "reportCategory");
+            if (!fields.date.value) return showError("Please select the date the item was lost.", "reportDate");
+
+            // 2. 90-Day Date Validation
+            const selectedDate = new Date(fields.date.value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const ninetyDaysAgo = new Date();
+            ninetyDaysAgo.setDate(today.getDate() - 90);
+            ninetyDaysAgo.setHours(0, 0, 0, 0);
+
+            if (selectedDate > today) {
+                return showError("The date lost cannot be in the future.", "reportDate");
+            }
+            if (selectedDate < ninetyDaysAgo) {
+                return showError("Reports are only accepted for items lost within the last 90 days.", "reportDate");
+            }
+
+            // 3. Text Fields
+            if (!fields.desc.value.trim()) return showError("Please provide an item description.", "reportDesc");
+            if (!fields.station.value) return showError("Please select the approximate station.", "reportStation");
+            if (!fields.name.value.trim()) return showError("Please enter your full name.", "reportName");
+
+            // 4. Contact Validation
+            const contactVal = fields.contact.value.trim();
+            const phonePattern = /^[0-9+\s]+$/;
+            if (!contactVal) {
+                return showError("Contact number is required.", "reportContact");
+            } else if (!phonePattern.test(contactVal)) {
+                return showError("Contact number should only contain numbers.", "reportContact");
+            } else if (contactVal.replace(/\s/g, '').length < 11) {
+                return showError("Contact number must be at least 11 digits.", "reportContact");
+            }
+
+            // 5. Email Validation
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!fields.email.value || !emailPattern.test(fields.email.value)) {
+                return showError("Please enter a valid email address.", "reportEmail");
+            }
+
+            // Execution
+            const submitBtn = document.querySelector('#reportSection .btn-submit');
+            submitBtn.innerText = "Processing...";
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                const refNum = "LNF-MRT3-" + Math.floor(10000 + Math.random() * 90000);
+
+                mockDatabase[refNum] = {
+                    item: fields.desc.value.length > 25 ? fields.desc.value.substring(0, 25) + "..." : fields.desc.value,
+                    station: fields.station.value,
+                    status: "Searching",
+                    date: fields.date.value
+                };
+
+                const successOverlay = document.getElementById('reportSuccess');
+                document.getElementById('newRefNum').innerText = refNum;
+                successOverlay.style.display = "block";
+
+                Object.values(fields).forEach(f => f.value = "");
+                document.getElementById('fileListContainer').innerHTML = "";
+                uploadedFiles = [];
+                submitBtn.innerText = "Submit Report";
+                submitBtn.disabled = false;
+
+                successOverlay.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 1500);
+        }
+
+        function trackReport() {
+            const input = document.getElementById('trackInput').value.trim().toUpperCase();
+            const resultContainer = document.getElementById('trackResult');
+
+            if (!input) {
+                alert("Please enter a reference number.");
+                return;
+            }
+
+            const report = mockDatabase[input];
+
+            if (report) {
+                const isRecovered = report.status === "Recovered";
+                const badgeBg = isRecovered ? 'var(--dark-blue)' : 'var(--yellow)';
+                const badgeColor = isRecovered ? 'var(--white)' : 'var(--dark-blue)';
+                const iconClass = isRecovered ? 'bx-check' : 'bx-search-alt';
+                const accentColor = isRecovered ? 'var(--dark-blue)' : '#856404';
+
+                resultContainer.innerHTML = `
+            <div class="track-result-card">
+                <div class="track-result-header">
+                    <div class="track-result-title">
+                        <h3>${report.item}</h3>
+                        <p>Reported on ${report.date} &bull; ${report.station}</p>
+                    </div>
+                    <span class="status-badge" style="background-color: ${badgeBg}; color: ${badgeColor};">
+                        ${report.status}
+                    </span>
+                </div>
+                
+                <div class="track-result-body">
+                    <div class="status-icon-wrapper" style="background: ${isRecovered ? '#dcfce7' : '#fef3c7'};">
+                        <i class='bx ${iconClass}' style="color: ${accentColor};"></i>
+                    </div>
+                    <p class="status-text">
+                        ${isRecovered ?
+                        `<strong>Item Found!</strong> Your belongings have been secured. Please visit the MRT-3 Operations Center at <strong>${report.station} Station</strong> with a valid ID to claim.` :
+                        `<strong>Searching...</strong> We are currently reviewing station inventory and CCTV logs. We will notify you via email as soon as a match is found.`}
+                    </p>
+                </div>
+            </div>
+        `;
+                resultContainer.style.display = "block";
+            } else {
+                resultContainer.innerHTML = `
+            <div class="track-result-card error-card">
+                <p><i class='bx bx-error-circle'></i> Reference number not found.</p>
+            </div>
+        `;
+                resultContainer.style.display = "block";
+            }
+        }
+
+        /* --- UI HELPERS --- */
+        function toggleMenu() {
+            const toggle = document.getElementById('mobileToggle');
+            const links = document.getElementById('navLinks');
+            if (window.innerWidth <= 992) {
+                toggle.classList.toggle('active');
+                links.classList.toggle('active');
+            }
+        }
+
+        window.onscroll = function () {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        };
+
+        // Dropdown Logic
+        document.querySelectorAll('.dropdown-trigger').forEach(trigger => {
+            trigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const currentMenu = this.nextElementSibling;
+                document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                    if (menu !== currentMenu) {
+                        menu.classList.remove('show');
+                        menu.previousElementSibling.classList.remove('active');
+                    }
+                });
+                currentMenu.classList.toggle('show');
+                this.classList.toggle('active');
+            });
+        });
+
+        window.addEventListener('click', function () {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => menu.classList.remove('show'));
+            document.querySelectorAll('.dropdown-trigger').forEach(trig => trig.classList.remove('active'));
+        });
+    </script>
+</body>
+
+</html>
